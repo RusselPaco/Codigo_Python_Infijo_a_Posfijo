@@ -12,6 +12,7 @@ def infijo_a_postfijo(expresion):
     # Caso 1: El token es un operando (Letra o Número)
         if token.isalnum():
             salida.append(token)
+            
 
     # Caso 2: Paréntesis de apertura
         elif token == '(':
@@ -21,6 +22,7 @@ def infijo_a_postfijo(expresion):
         elif token == ')':
             while pila and pila[-1] != '(':
                 salida.append(pila.pop())
+                
             if pila and pila[-1] == '(':
                 pila.pop() # Eliminar el '(' residual
 
@@ -38,6 +40,7 @@ def infijo_a_postfijo(expresion):
                 )
                 ):
                 salida.append(pila.pop())
+                
             pila.append(token)
 
     # Vaciar los elementos restantes de la pila
@@ -47,10 +50,48 @@ def infijo_a_postfijo(expresion):
     return "".join(salida)
 
 
+def postfijo_a_cuartetos(expresion_postfija):
+    operadores = {'+', '-', '*', '/', '^', '>'}
+    tokens = expresion_postfija.replace(" ", "")
+    pila = []
+    cuartetos = []
+    contador = 1
+
+    for token in tokens:
+        
+        if token.isalnum():
+            pila.append({"texto": token, "fila": None})
+
+
+        elif token in operadores:
+            op2 = pila.pop()
+            op1 = pila.pop()
+            resultado = f"R{contador}"
+            fila_actual = contador
+
+            desc_op1 = (
+            f"F[{op1['fila']},4] à {op1['texto']}"
+            if op1["fila"] is not None
+            else op1["texto"]
+            )
+            desc_op2 = (
+            f"F[{op2['fila']},4] à {op2['texto']}"
+            if op2["fila"] is not None
+            else op2["texto"]
+            )
+
+            cuartetos.append((token, desc_op1, desc_op2, resultado))
+            pila.append({"texto": resultado, "fila": fila_actual})
+            contador += 1
+
+    return cuartetos
 # Pruebas de ejecución
 if __name__ == "__main__":
-    ejemplo = "A + B * C ^ D - E"
-    resultado = infijo_a_postfijo(ejemplo)
-    
-    print(f"Infijo: {ejemplo} -> Postfijo: {resultado}")
-    
+
+    postfijo = "A B * C + A D 2 ^ - >"
+    cuartetos = postfijo_a_cuartetos(postfijo)
+
+    print(f"{'Operador':<10} {'Operando1':<18} {'Operando2':<18} {'Resultado':<10}")
+    print("-" * 60)
+    for op, o1, o2, res in cuartetos:
+        print(f"{op:<10} {o1:<18} {o2:<18} {res:<10}")
